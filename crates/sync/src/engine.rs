@@ -10,11 +10,11 @@ use papercraft_sync_protocol::{
     canonical_document_page_hashes, now_unix_ms,
 };
 
-use crate::client::SyncHttpClient;
 use crate::merge::{
     DocumentMergeBase, MergeDecision, PageElementFingerprints, compute_document_page_elements,
     merge_documents_three_way,
 };
+use crate::transport::SyncTransport;
 use crate::types::{
     ActiveAccountSession, NotebookTombstone, RemoteNotebookUpdate, SyncBatch, SyncCycleOutcome,
     SyncError,
@@ -561,7 +561,7 @@ impl SyncCycleDriver {
 }
 
 pub fn run_sync_cycle(
-    client: &SyncHttpClient,
+    client: &impl SyncTransport,
     session: &mut ActiveAccountSession,
     batch: &SyncBatch,
 ) -> Result<SyncCycleOutcome, SyncError> {
@@ -571,7 +571,7 @@ pub fn run_sync_cycle(
 /// Runs a full sync cycle, verifying `/api/v1/health` compatibility before pull/push and
 /// returning unacknowledged in-flight push fingerprints alongside any transport/server error.
 pub fn run_sync_cycle_with_recovery(
-    client: &SyncHttpClient,
+    client: &impl SyncTransport,
     session: &mut ActiveAccountSession,
     batch: &SyncBatch,
 ) -> Result<SyncCycleOutcome, (SyncError, HashMap<String, DocumentMergeBase>)> {
@@ -591,7 +591,7 @@ pub fn run_sync_cycle_with_recovery(
 /// before any pull or push when the server protocol or SemVer is incompatible with
 /// `client_version`.
 pub fn run_sync_cycle_with_recovery_and_info(
-    client: &SyncHttpClient,
+    client: &impl SyncTransport,
     session: &mut ActiveAccountSession,
     batch: &SyncBatch,
     server_info: &ServerInfoResponse,
@@ -1024,6 +1024,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
+    use crate::client::SyncHttpClient;
     use papercraft_doc::{Document, InkStroke, PenSettings, StrokeId, StrokeSample};
     use papercraft_sync_protocol::{
         AcceptedNotebookSync, canonical_document_body_hash, canonical_document_hash,

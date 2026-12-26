@@ -14,6 +14,7 @@ pub mod client;
 pub mod engine;
 pub mod merge;
 pub mod store;
+pub mod transport;
 pub mod types;
 
 pub use client::SyncHttpClient;
@@ -39,6 +40,7 @@ pub use store::{
     try_acquire_workspace_lock, try_acquire_workspace_lock_with_wait, unlock_workspace_lock_file,
     write_bytes_atomic, write_bytes_atomic_private,
 };
+pub use transport::SyncTransport;
 pub use types::{
     ACCOUNTS_DIR, ActiveAccountSession, ActiveWorkspaceTarget, EntitySyncStatus,
     FIRST_NOTEBOOK_DATA_NOTICE_REVISION, FolderSyncMeta, GLOBAL_SYNC_FILE, GlobalSyncState,
